@@ -4047,17 +4047,17 @@ function applyLogo(slot,image){
  const rotation=new THREE.Euler(0,slot.back?Math.PI:0,(slot.angle??0)*Math.PI/180);
  const angle=shirt.rotation.clone();shirt.rotation.set(0,0,0);shirt.updateMatrixWorld(true);
  const decal=new THREE.DecalGeometry(mesh,projector,rotation,new THREE.Vector3(width,height,.46));
- const normals=decal.getAttribute('normal'),points=decal.getAttribute('position'),outer=[];
+ const points=decal.getAttribute('position'),outer=[];
  const direction=slot.back?-1:1;
- for(let i=0;i<normals.count;i+=3){
-  const facing=direction*(normals.getZ(i)+normals.getZ(i+1)+normals.getZ(i+2))/3;
+ for(let i=0;i<points.count;i+=3){
+  const onPrintSide=Math.min(...[i,i+1,i+2].map(j=>direction*points.getZ(j)))>.045;
   const onSide=slot.back&&Math.max(Math.abs(points.getX(i)),Math.abs(points.getX(i+1)),Math.abs(points.getX(i+2)))>.39;
-  if(facing>.32&&!onSide)outer.push(i,i+1,i+2);
+  if(onPrintSide&&!onSide)outer.push(i,i+1,i+2);
  }
  decal.setIndex(outer);
  shirt.rotation.copy(angle);
  const map=new THREE.Texture(image);map.encoding=THREE.sRGBEncoding;map.needsUpdate=true;
- const material=new THREE.MeshStandardMaterial({map,transparent:true,alphaTest:.07,depthWrite:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2,roughness:.9});
+ const material=new THREE.MeshStandardMaterial({map,transparent:true,alphaTest:.07,depthWrite:true,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,roughness:.9});
  slot.mesh=new THREE.Mesh(decal,material);slot.mesh.renderOrder=2;shirt.add(slot.mesh);
 }
 function clearLogo(slot){if(!slot.mesh)return;shirt.remove(slot.mesh);slot.mesh.geometry.dispose();slot.mesh.material.map.dispose();slot.mesh.material.dispose();slot.mesh=null;}
