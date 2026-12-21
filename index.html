@@ -38,14 +38,14 @@ body{background:#0b0e10;color:#edf4f2;margin:0;font:16px system-ui}main{max-widt
  main[data-panel] #stage{touch-action:pan-y;cursor:default}
  main[data-panel] .viewer-shell{border-bottom:1px solid #35454a}
  }
- .zoom-rail{position:absolute;z-index:2;right:9px;top:10%;bottom:10%;width:38px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 2px;background:#0b1419bb;border:1px solid #40565b;border-radius:20px;touch-action:none}
- .zoom-rail button{min-width:30px;min-height:30px;padding:0;border-radius:50%;font-size:17px}
+ .zoom-rail{position:absolute;z-index:2;right:3px;top:8%;bottom:8%;width:32px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;touch-action:none}
+ .zoom-rail button{min-width:30px;min-height:30px;padding:0;border:0;border-radius:0;background:transparent;color:#a6e9e5;font-size:19px}
  .zoom-rail input{writing-mode:vertical-lr;direction:rtl;flex:1;min-height:0;width:24px;accent-color:#77e3de;touch-action:none}
  .zoom-rail output{font-size:10px;font-variant-numeric:tabular-nums}
- @media(max-width:650px){#stage{height:clamp(210px,39svh,355px)}.zoom-rail{right:6px;top:8%;bottom:8%}}
+ @media(max-width:650px){#stage{height:clamp(210px,39svh,355px)}.zoom-rail{right:1px;top:7%;bottom:7%}}
  @media(max-width:850px) and (orientation:landscape) and (max-height:520px){.zoom-rail{top:5%;bottom:5%}.zoom-rail button{min-height:24px;min-width:24px}}
  </style>
-<main><header>arik custom · aplaudia</header><h1>prueba tu camiseta.</h1><p>gírala, prueba otro color y añade tus logos.</p><div class="viewer-shell"><div id="stage"><div class="zoom-rail" role="group" aria-label="zoom de la camiseta"><button type="button" id="zoom-in" aria-label="acercar">+</button><input id="zoom" type="range" min="75" max="165" value="100" aria-label="zoom de la camiseta"><button type="button" id="zoom-out" aria-label="alejar">−</button><output id="zoom-percent" for="zoom">100%</output></div></div><nav aria-label="vistas de la camiseta"><button data-a="0">frente</button><button data-a=".75">tres cuartos</button><button data-a="1.57">lateral</button><button data-a="3.14">espalda</button><button id="spin" aria-pressed="false">giro automático</button></nav><div class="mobile-tools" aria-label="herramientas"><button type="button" data-panel-target="color" aria-expanded="false">color</button><button type="button" data-panel-target="logos" aria-expanded="false">logos</button><button type="button" data-panel-target="adjust" aria-expanded="false">ajustes</button></div><p class="mobile-hint" aria-live="polite">arrastra la camiseta para girarla</p></div><div class="options"><section class="panel color-panel"><h2>color de la camiseta</h2><div class="colors"></div><p id="status" role="status">negro · incluye un diseño de muestra</p></section><section class="panel logo-panel"><h2 class="logos-heading">tus logos</h2><div id="logos"></div><div class="layer-controls"><h2 id="layer-title">ajustes · pecho</h2><label>tamaño <input id="logo-size" type="range" min="30" max="100" value="74"><output id="size-value">74%</output></label><label>giro <input id="logo-angle" type="range" min="-180" max="180" value="0"><output id="angle-value">0°</output></label><label>posición x <input id="logo-x" type="range" min="-100" max="100" value="0"><output id="x-value">0%</output></label><label>posición y <input id="logo-y" type="range" min="-100" max="100" value="0"><output id="y-value">0%</output></label><small>tamaño y desplazamientos relativos a la zona de muestra.</small></div></section></div><p>demo de arik custom · colores y posiciones de muestra · las imágenes se procesan en este navegador</p></main>
+<main><header>arik custom · aplaudia</header><h1>prueba tu camiseta.</h1><p>gírala, prueba otro color y añade tus logos.</p><div class="viewer-shell"><div id="stage"><div class="zoom-rail" role="group" aria-label="zoom de la camiseta"><button type="button" id="zoom-in" aria-label="acercar">+</button><input id="zoom" type="range" min="0" max="100" value="0" aria-label="zoom de la camiseta"><button type="button" id="zoom-out" aria-label="alejar">−</button><output id="zoom-percent" for="zoom">0%</output></div></div><nav aria-label="vistas de la camiseta"><button data-a="0">frente</button><button data-a=".75">tres cuartos</button><button data-a="1.57">lateral</button><button data-a="3.14">espalda</button><button id="spin" aria-pressed="false">giro automático</button></nav><div class="mobile-tools" aria-label="herramientas"><button type="button" data-panel-target="color" aria-expanded="false">color</button><button type="button" data-panel-target="logos" aria-expanded="false">logos</button><button type="button" data-panel-target="adjust" aria-expanded="false">ajustes</button></div><p class="mobile-hint" aria-live="polite">arrastra la camiseta para girarla</p></div><div class="options"><section class="panel color-panel"><h2>color de la camiseta</h2><div class="colors"></div><p id="status" role="status">negro · incluye un diseño de muestra</p></section><section class="panel logo-panel"><h2 class="logos-heading">tus logos</h2><div id="logos"></div><div class="layer-controls"><h2 id="layer-title">ajustes · pecho</h2><label>tamaño <input id="logo-size" type="range" min="30" max="100" value="74"><output id="size-value">74%</output></label><label>giro <input id="logo-angle" type="range" min="-180" max="180" value="0"><output id="angle-value">0°</output></label><label>posición x <input id="logo-x" type="range" min="-100" max="100" value="0"><output id="x-value">0%</output></label><label>posición y <input id="logo-y" type="range" min="-100" max="100" value="0"><output id="y-value">0%</output></label><small>tamaño y desplazamientos relativos a la zona de muestra.</small></div></section></div><p>demo de arik custom · colores y posiciones de muestra · las imágenes se procesan en este navegador</p></main>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -3985,14 +3985,13 @@ const host=document.querySelector('#stage'), scene=new THREE.Scene();
 scene.background=new THREE.Color(0x242a2d);
 const camera=new THREE.PerspectiveCamera(33,1,.1,100); camera.position.set(0,.12,4.35);camera.lookAt(0,0,0);
 const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputEncoding=THREE.sRGBEncoding;host.appendChild(renderer.domElement);
-function resize(){camera.aspect=host.clientWidth/host.clientHeight;camera.updateProjectionMatrix();renderer.setSize(host.clientWidth,host.clientHeight)}
-const zoom=document.querySelector('#zoom'),zoomPercent=document.querySelector('#zoom-percent'),compactView=matchMedia('(max-width:650px)');
+function resize(){const width=host.clientWidth,height=host.clientHeight;camera.setViewOffset(width,height,width<650?14:10,0,width,height);renderer.setSize(width,height)}
+const zoom=document.querySelector('#zoom'),zoomPercent=document.querySelector('#zoom-percent');
 function setZoom(value){
- zoom.value=String(Math.max(Number(zoom.min),Math.min(Number(zoom.max),value)));
- camera.zoom=Number(zoom.value)/100;camera.updateProjectionMatrix();zoomPercent.textContent=zoom.value+'%';
+ zoom.value=String(Math.max(0,Math.min(100,value)));
+ camera.zoom=1.15+Number(zoom.value)*.0105;camera.updateProjectionMatrix();zoomPercent.textContent=zoom.value+'%';
 }
-setZoom(compactView.matches?118:100);
-compactView.addEventListener('change',()=>setZoom(compactView.matches?118:100));
+setZoom(0);
 zoom.oninput=()=>setZoom(Number(zoom.value));
 document.querySelector('#zoom-in').onclick=()=>setZoom(Number(zoom.value)+10);
 document.querySelector('#zoom-out').onclick=()=>setZoom(Number(zoom.value)-10);
