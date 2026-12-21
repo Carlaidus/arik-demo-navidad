@@ -44,6 +44,9 @@ body{background:#0b0e10;color:#edf4f2;margin:0;font:16px system-ui}main{max-widt
  .zoom-rail output{font-size:10px;font-variant-numeric:tabular-nums}
  @media(max-width:650px){#stage{height:clamp(210px,39svh,355px)}.zoom-rail{right:1px;top:7%;bottom:7%}}
  @media(max-width:850px) and (orientation:landscape) and (max-height:520px){.zoom-rail{top:5%;bottom:5%}.zoom-rail button{min-height:24px;min-width:24px}}
+ .logo-row input.file-picker{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+ .logo-row .upload-label{flex:1;min-width:0;padding:7px 8px;border:1px solid #3c5156;border-radius:7px;color:#cbefed;background:#1b292e;cursor:pointer;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .file-picker:focus-visible+.upload-label{outline:2px solid #77e3de}
  </style>
 <main><header>arik custom · aplaudia</header><h1>prueba tu camiseta.</h1><p>gírala, prueba otro color y añade tus logos.</p><div class="viewer-shell"><div id="stage"><div class="zoom-rail" role="group" aria-label="zoom de la camiseta"><button type="button" id="zoom-in" aria-label="acercar">+</button><input id="zoom" type="range" min="0" max="100" value="0" aria-label="zoom de la camiseta"><button type="button" id="zoom-out" aria-label="alejar">−</button><output id="zoom-percent" for="zoom">0%</output></div></div><nav aria-label="vistas de la camiseta"><button data-a="0">frente</button><button data-a=".75">tres cuartos</button><button data-a="1.57">lateral</button><button data-a="3.14">espalda</button><button id="spin" aria-pressed="false">giro automático</button></nav><div class="mobile-tools" aria-label="herramientas"><button type="button" data-panel-target="color" aria-expanded="false">color</button><button type="button" data-panel-target="logos" aria-expanded="false">logos</button><button type="button" data-panel-target="adjust" aria-expanded="false">ajustes</button></div><p class="mobile-hint" aria-live="polite">arrastra la camiseta para girarla</p></div><div class="options"><section class="panel color-panel"><h2>color de la camiseta</h2><div class="colors"></div><p id="status" role="status">negro · incluye un diseño de muestra</p></section><section class="panel logo-panel"><h2 class="logos-heading">tus logos</h2><div id="logos"></div><div class="layer-controls"><h2 id="layer-title">ajustes · pecho</h2><label>tamaño <input id="logo-size" type="range" min="30" max="100" value="74"><output id="size-value">74%</output></label><label>giro <input id="logo-angle" type="range" min="-180" max="180" value="0"><output id="angle-value">0°</output></label><label>posición x <input id="logo-x" type="range" min="-100" max="100" value="0"><output id="x-value">0%</output></label><label>posición y <input id="logo-y" type="range" min="-100" max="100" value="0"><output id="y-value">0%</output></label><small>tamaño y desplazamientos relativos a la zona de muestra.</small></div></section></div><p>demo de arik custom · colores y posiciones de muestra · las imágenes se procesan en este navegador</p></main>
 <script>/**
@@ -4083,17 +4086,47 @@ for(const [input,key,label] of [[posX,"offsetX","#x-value"],[posY,"offsetY","#y-
 slots.forEach((slot,i)=>{
  const row=document.createElement('div');row.className='logo-row';slot.row=row;
  const pick=document.createElement('button');pick.type='button';pick.className='logo-pick';pick.textContent=slot.name;pick.onclick=()=>{select(slot);if(mobile.matches)showPanel('adjust');};
- const upload=document.createElement('input');upload.type='file';upload.id='logo-'+i;upload.setAttribute('aria-label','cargar logo en '+slot.name);upload.accept='image/png,image/jpeg,image/webp';upload.disabled=true;
+ const upload=document.createElement('input');upload.type='file';upload.id='logo-'+i;upload.className='file-picker';upload.setAttribute('aria-label','cargar imagen en '+slot.name);upload.accept='image/*';
+ const uploadLabel=document.createElement('label');uploadLabel.htmlFor=upload.id;uploadLabel.className='upload-label';uploadLabel.textContent='subir foto';
  const clear=document.createElement('button');clear.type='button';clear.textContent='×';clear.setAttribute('aria-label','quitar logo de '+slot.name);
- clear.onclick=()=>{clearLogo(slot);slot.image=null;upload.value='';};
- upload.onchange=()=>{const file=upload.files[0];if(!file)return;if(file.size>8*1024*1024){status.textContent='elige una imagen de hasta 8 MB';upload.value='';return;}
-  const url=URL.createObjectURL(file), image=new Image();
-  image.onload=()=>{applyLogo(slot,image);URL.revokeObjectURL(url);select(slot);status.textContent='logo colocado · '+slot.name;};
-  image.onerror=()=>{URL.revokeObjectURL(url);status.textContent='elige un png, jpg o webp válido';upload.value='';};image.src=url;
+ clear.onclick=()=>{clearLogo(slot);slot.image=null;upload.value='';uploadLabel.textContent='subir foto';};
+ upload.onchange=async()=>{
+  const file=upload.files[0];if(!file)return;upload.value='';
+  uploadLabel.textContent='cargando…';status.textContent='preparando imagen para el visor';
+  try{
+   const image=await loadPreview(file);
+   slot.image=image;
+   if(mesh)applyLogo(slot,image);
+   uploadLabel.textContent=file.name;
+   select(slot);
+   if(mobile.matches)showPanel('adjust');
+   status.textContent='logo colocado · '+slot.name;
+  }catch(error){
+   uploadLabel.textContent=slot.image?'cambiar foto':'subir foto';
+   status.textContent='el navegador no puede abrir esta imagen · prueba con jpg, png o webp';
+   if(mobile.matches){showPanel('logos');hint.textContent=status.textContent;}
+  }
  };
- row.append(pick,upload,clear);list.append(row);
+ row.append(pick,upload,uploadLabel,clear);list.append(row);
 });
 select(slots[0],false);
+function decodeImage(blob){
+ return new Promise((resolve,reject)=>{
+  const url=URL.createObjectURL(blob),image=new Image();
+  image.onload=()=>{URL.revokeObjectURL(url);resolve(image);};
+  image.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Formato no compatible'));};
+  image.src=url;
+ });
+}
+async function loadPreview(file){
+ const original=await decodeImage(file);
+ const width=original.naturalWidth,height=original.naturalHeight,ratio=Math.min(1,1600/Math.max(width,height));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(width*ratio));canvas.height=Math.max(1,Math.round(height*ratio));
+ const context=canvas.getContext('2d');context.imageSmoothingQuality='high';
+ context.drawImage(original,0,0,canvas.width,canvas.height);
+ const compressed=await new Promise(resolve=>canvas.toBlob(resolve,'image/webp',.88));
+ return compressed?decodeImage(compressed):canvas;
+}
 function sample(){
  const art=document.createElement('canvas');art.width=480;art.height=400;
  const ctx=art.getContext('2d');ctx.fillStyle='#be7146';ctx.beginPath();ctx.arc(240,130,97,0,Math.PI*2);ctx.fill();
@@ -4103,7 +4136,7 @@ function sample(){
 }
 new THREE.GLTFLoader().parse(bytes.buffer,'',({scene:model})=>{
  shirt.add(model);model.scale.x=.94;model.traverse(object=>{if(object.isMesh&&!mesh)mesh=object;});
- textile=mesh.material;weave(textile);applyLogo(slots[0],sample());list.querySelectorAll('input').forEach(input=>input.disabled=false);
+ textile=mesh.material;weave(textile);if(!slots[0].image)slots[0].image=sample();for(const slot of slots)if(slot.image)applyLogo(slot,slot.image);
 },error=>{host.textContent='no se ha podido cargar la malla';console.error(error);});
 let target=Number(new URLSearchParams(location.search).get('a')||0),tilt=-.035,drag=null,spin=false;shirt.rotation.y=target;
 const spinButton=document.querySelector('#spin');
