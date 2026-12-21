@@ -26,8 +26,20 @@ body{background:#0b0e10;color:#edf4f2;margin:0;font:16px system-ui}main{max-widt
  nav{margin:5px 0;gap:4px}
  nav button{font-size:11px;padding:4px 6px}
 }
-</style>
-<main><header>arik custom · aplaudia</header><h1>prueba tu camiseta.</h1><p>gírala, prueba otro color y añade tus logos.</p><div class="viewer-shell"><div id="stage"></div><nav aria-label="vistas de la camiseta"><button data-a="0">frente</button><button data-a=".75">tres cuartos</button><button data-a="1.57">lateral</button><button data-a="3.14">espalda</button><button id="spin" aria-pressed="false">giro automático</button></nav></div><div class="options"><section class="panel"><h2>color de la camiseta</h2><div class="colors"></div><p id="status" role="status">negro · incluye un diseño de muestra</p></section><section class="panel"><h2>tus logos</h2><div id="logos"></div><div class="layer-controls"><h2 id="layer-title">ajustes · pecho</h2><label>tamaño <input id="logo-size" type="range" min="30" max="100" value="74"><output id="size-value">74%</output></label><label>giro <input id="logo-angle" type="range" min="-180" max="180" value="0"><output id="angle-value">0°</output></label><label>posición x <input id="logo-x" type="range" min="-100" max="100" value="0"><output id="x-value">0%</output></label><label>posición y <input id="logo-y" type="range" min="-100" max="100" value="0"><output id="y-value">0%</output></label><small>tamaño y desplazamientos relativos a la zona de muestra.</small></div></section></div><p>demo de arik custom · colores y posiciones de muestra · las imágenes se procesan en este navegador</p></main>
+.mobile-tools,.mobile-hint{display:none}
+ @media(max-width:650px){
+ .mobile-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px}
+ .mobile-tools button{min-height:40px;padding:5px;font-size:13px}
+ .mobile-hint{display:block;color:#a9bcbd;font-size:12px;text-align:center;margin:5px 0 0}
+ .options .panel,.options .layer-controls,.options #logos,.options .logos-heading{display:none}
+ main[data-panel="color"] .color-panel,main[data-panel="logos"] .logo-panel,main[data-panel="adjust"] .logo-panel{display:block}
+ main[data-panel="logos"] #logos,main[data-panel="logos"] .logos-heading,main[data-panel="adjust"] .layer-controls{display:block}
+ main[data-panel="adjust"] .layer-controls{margin:0;padding:0;border:0}
+ main[data-panel] #stage{touch-action:pan-y;cursor:default}
+ main[data-panel] .viewer-shell{border-bottom:1px solid #35454a}
+ }
+ </style>
+<main><header>arik custom · aplaudia</header><h1>prueba tu camiseta.</h1><p>gírala, prueba otro color y añade tus logos.</p><div class="viewer-shell"><div id="stage"></div><nav aria-label="vistas de la camiseta"><button data-a="0">frente</button><button data-a=".75">tres cuartos</button><button data-a="1.57">lateral</button><button data-a="3.14">espalda</button><button id="spin" aria-pressed="false">giro automático</button></nav><div class="mobile-tools" aria-label="herramientas"><button type="button" data-panel-target="color" aria-expanded="false">color</button><button type="button" data-panel-target="logos" aria-expanded="false">logos</button><button type="button" data-panel-target="adjust" aria-expanded="false">ajustes</button></div><p class="mobile-hint" aria-live="polite">arrastra la camiseta para girarla</p></div><div class="options"><section class="panel color-panel"><h2>color de la camiseta</h2><div class="colors"></div><p id="status" role="status">negro · incluye un diseño de muestra</p></section><section class="panel logo-panel"><h2 class="logos-heading">tus logos</h2><div id="logos"></div><div class="layer-controls"><h2 id="layer-title">ajustes · pecho</h2><label>tamaño <input id="logo-size" type="range" min="30" max="100" value="74"><output id="size-value">74%</output></label><label>giro <input id="logo-angle" type="range" min="-180" max="180" value="0"><output id="angle-value">0°</output></label><label>posición x <input id="logo-x" type="range" min="-100" max="100" value="0"><output id="x-value">0%</output></label><label>posición y <input id="logo-y" type="range" min="-100" max="100" value="0"><output id="y-value">0%</output></label><small>tamaño y desplazamientos relativos a la zona de muestra.</small></div></section></div><p>demo de arik custom · colores y posiciones de muestra · las imágenes se procesan en este navegador</p></main>
 <script>/**
  * @license
  * Copyright 2010-2021 Three.js Authors
@@ -4055,7 +4067,7 @@ for(const [input,key,label] of [[posX,"offsetX","#x-value"],[posY,"offsetY","#y-
 }
 slots.forEach((slot,i)=>{
  const row=document.createElement('div');row.className='logo-row';slot.row=row;
- const pick=document.createElement('button');pick.type='button';pick.className='logo-pick';pick.textContent=slot.name;pick.onclick=()=>select(slot);
+ const pick=document.createElement('button');pick.type='button';pick.className='logo-pick';pick.textContent=slot.name;pick.onclick=()=>{select(slot);if(mobile.matches)showPanel('adjust');};
  const upload=document.createElement('input');upload.type='file';upload.id='logo-'+i;upload.setAttribute('aria-label','cargar logo en '+slot.name);upload.accept='image/png,image/jpeg,image/webp';upload.disabled=true;
  const clear=document.createElement('button');clear.type='button';clear.textContent='×';clear.setAttribute('aria-label','quitar logo de '+slot.name);
  clear.onclick=()=>{clearLogo(slot);slot.image=null;upload.value='';};
@@ -4081,7 +4093,16 @@ new THREE.GLTFLoader().parse(bytes.buffer,'',({scene:model})=>{
 let target=Number(new URLSearchParams(location.search).get('a')||0),tilt=-.035,drag=null,spin=false;shirt.rotation.y=target;
 const spinButton=document.querySelector('#spin');
 function setSpin(value){spin=value;spinButton.setAttribute('aria-pressed',String(value))}
-host.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];setSpin(false);host.setPointerCapture(e.pointerId)});
+const demo=document.querySelector('main'), mobile=matchMedia('(max-width:650px)'), toolButtons=[...document.querySelectorAll('[data-panel-target]')],hint=document.querySelector('.mobile-hint');
+function showPanel(panel){
+ if(panel)demo.dataset.panel=panel;else delete demo.dataset.panel;
+ for(const button of toolButtons){const opened=button.dataset.panelTarget===panel;button.setAttribute('aria-expanded',String(opened));button.setAttribute('aria-pressed',String(opened));}
+ hint.textContent=panel?'giro bloqueado · toca otra vez para cerrar':'arrastra la camiseta para girarla';
+ if(panel){drag=null;setSpin(false);const top=document.querySelector('.viewer-shell').offsetTop;if(scrollY<top)window.scrollTo(0,top);}
+}
+for(const button of toolButtons)button.onclick=()=>showPanel(demo.dataset.panel===button.dataset.panelTarget?'':button.dataset.panelTarget);
+mobile.addEventListener('change',()=>showPanel(''));
+host.addEventListener('pointerdown',e=>{if(mobile.matches&&demo.dataset.panel)return;drag=[e.clientX,e.clientY];setSpin(false);host.setPointerCapture(e.pointerId)});
 host.addEventListener('pointermove',e=>{if(!drag)return;target+=(e.clientX-drag[0])*.012;tilt=Math.max(-.55,Math.min(.55,tilt+(e.clientY-drag[1])*.007));drag=[e.clientX,e.clientY]});
 host.addEventListener('lostpointercapture',()=>drag=null);
 document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{setSpin(false);target=Number(b.dataset.a);tilt=-.035});
